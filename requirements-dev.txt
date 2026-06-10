@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# Minimal deps to run the GPU-free unit test suite.
+#
+#   python3 -m pytest <package>/tests/   (or: python3 test_integration.py)
+#
+# The heavy deps (torch, transformers, trl, unsloth, ...) are mocked in each
+# package's tests/conftest.py, so they are NOT needed here. These four run for
+# real so the metric/parsing tests are genuinely verified.
+#
+# Left unpinned on purpose: the tests are not version-sensitive and pass on
+# current releases (verified on numpy 2.x / pandas 3.x / scikit-learn 1.9 /
+# matplotlib 3.10). If you want to mirror the training stack exactly, use the
+# pins from requirements.txt instead.
+# ---------------------------------------------------------------------------
+numpy
+pandas
+scikit-learn
+matplotlib
+pytest
+

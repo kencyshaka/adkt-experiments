@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# LEGACY environment for the PEBG question-embedding preparation step ONLY.
+#   error-prediction/prepare/  ->  run_pebg.py, pebg.py, pebg_model.py, PNN*.py
+#   and path_extractor.py (javalang)
+#
+# Pinned from the original 2023 W&B run that produced the embeddings.
+#   Python 3.7.16   |   TensorFlow 1.15 (TF1.x graph API)
+#
+# IMPORTANT: TensorFlow 1.15 requires Python 3.7 and is INCOMPATIBLE with the
+# modern stack in requirements.txt. Use a SEPARATE virtualenv/conda env for this
+# step only:
+#
+#   conda create -n pebg python=3.7 -y && conda activate pebg
+#   pip install -r requirements-pebg.txt
+# ---------------------------------------------------------------------------
+
+tensorflow==1.15.0
+networkx==2.6.3
+numpy==1.21.5
+scikit-learn==1.0.2
+protobuf==3.20.3
+six==1.16.0
+
+# Java source path extraction (path_extractor.py); version not captured in the
+# freeze — install latest compatible.
+javalang

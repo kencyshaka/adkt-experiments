@@ -1,0 +1,19 @@
+# test / cache artifacts
+.pytest_cache/
+
+# ignore python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# virtual envs
+.env
+.venv
+
+# data
+data/
+
+# local config with secrets (HF tokens) — keep config.example.yaml only
+llm-errortracing/config.yaml
+config.yaml

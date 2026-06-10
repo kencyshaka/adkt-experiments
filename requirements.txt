@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Main training / inference stack for adkt-experiments.
+#
+# Pinned to the exact versions captured by Weights & Biases from the latest
+# real runs (LLMs-ErrorTracing + Future_Error_Prediction training).
+#   Python 3.10.14   |   CUDA build (torch 2.4.0)
+#
+# Covers: llm-errortracing (all training objectives + inference) and
+# error-prediction (train/). For the legacy PEBG question-embedding prep step
+# see requirements-pebg.txt (it needs an OLD, separate TF1.15 / Python 3.7 env).
+#
+# For GPU-free unit testing only, use requirements-dev.txt instead.
+# ---------------------------------------------------------------------------
+
+# --- Deep learning core ---
+torch==2.4.0
+transformers==4.44.2
+tokenizers==0.19.1
+trl==0.8.6
+peft==0.12.0
+accelerate==0.34.2
+datasets==4.2.0
+unsloth==2024.9
+bitsandbytes==0.43.3
+xformers==0.0.27.post2
+triton==3.0.0
+sentencepiece==0.2.0
+huggingface-hub==0.25.0
+
+# --- Scientific / data ---
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.14.1
+scikit-learn==1.5.1
+matplotlib==3.9.2
+seaborn==0.12.2
+
+# --- NLP / utils ---
+nltk==3.9.1
+tqdm==4.67.1
+wandb==0.13.11
+
+# --- error-prediction training loss helpers ---
+# (imported as `from cbloss.loss import ClassBalancedLoss, FocalLoss`; the W&B
+#  freeze did not capture a version, so pin once you confirm the installed one.)
+cbloss

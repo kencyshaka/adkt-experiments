@@ -1,0 +1,9 @@
+[project]
+name = "adkt-llm-errortracing"
+version = "0.0.0"
+readme = "README.md"
+requires-python = ">=3.8"
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"

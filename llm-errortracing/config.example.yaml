@@ -1,0 +1,121 @@
+# ---------------------------------------------------------------------------
+# Example configuration for the llm-errortracing pipeline.
+#
+# Copy this file to `config.yaml` (next to main.py) and edit it. main.py loads
+# `config.yaml` from its own directory via common.util.load_config(), which
+# returns a dot-accessible Munch object (so both cfg.model['name'] and
+# cfg.overview['assignment'] work).
+#
+# DO NOT commit real Hugging Face tokens. Put your token in `model.access_token`
+# locally, or leave it blank and log in once with `huggingface-cli login`.
+# ---------------------------------------------------------------------------
+
+# What to predict and over which dataset slice
+overview:
+  language: Java
+  assignment: 439            # A1=439, A2=487, A3=492, A4=494, A5=502
+  season: Fall               # [Fall, Spring]
+  prediction: error          # [code, error, correctness]
+  num_students: all
+  generalisation: true       # train/test across assignments
+  combine: Semesters         # [None, Both, Semesters, Assignments]
+  num_assignments: 5         # 1..5
+  summary: id                # [id, description, code, model_solution]
+  mixed: true                # with model_solution: errors as ids, rest as description
+
+# Which parts of student history go into the prompt
+history:
+  questions: {id: true, text: true, concept: true, method_head: false}
+  attempts: {max: true, steps: 50}
+  summary: {code: false, error: true, kc: true, score: true}
+
+instructions:
+  options: {one: true, two: true, three: true, four: true}
+
+output:
+  next_task:
+    id: true
+    text: true
+    concept: true
+    method_head: true
+    considerations: {one: true, two: false}
+
+# Dataset selection
+dataset:
+  preference: false          # load a preference (DPO/ORPO) dataset
+  generate_preference: false # generate a preference dataset instead of training
+
+# Model + training mode
+model:
+  quantize: false
+  unsloth: false
+  name: mistralai/Mistral-7B-Instruct-v0.3
+  access_token: ""           # <-- put your HF token here (or use huggingface-cli login)
+  train: false               # true => fine-tune; false => inference/evaluation
+  cold_start: student        # [problem, student, both]
+  graph_matrix: true
+  cold_start_assignment: 487 # used only when cold_start == problem
+  continue_from_checkpoint: false
+  fsdp: false
+  with_val: false            # include validation set in fine-tuning
+  with_PPO: false            # RL fine-tuning with a reward model
+  with_DPO: false            # preference fine-tuning, no reward model
+  with_ORPO: false           # preference fine-tuning, no reference model
+  with_Multi: false          # multilabel classification head
+  fine-tuned_model: true     # load a previously fine-tuned checkpoint
+  save_path: model/general/
+
+# --- DKT / OKT auxiliary model settings (only for those code paths) ---
+questions: 10
+hidden: 512
+layers: 1
+length: 50
+lstm_inp_dim: 1068
+lstm_hid_dim: 768
+lstm_init: 'rand'
+kt_model: 'lstm'
+use_lstm: True
+question_length: 768
+data_path: "../dataset/Fall"
+pad_token: "pad"
+combine_method: "add"
+combine_weight: 1
+nsamples: 1
+
+# Checkpoint selection for inference
+saved_time: "20250806_195430"
+checkpoint: "checkpoint-699"
+
+# Which inference stages to run (only when model.train == false)
+inference:
+  retry_count: 10
+  OKT: false
+  EDA: false
+  all_steps: false
+  generate: false       # generate code with the model
+  extract: false        # extract code from raw generations
+  error_report: false   # compile + extract Java error reports
+  evaluate: true        # compute metrics on predictions
+  two-step-prediction: false
+
+# Training hyperparameters
+seed: 1
+epochs: 1
+batch_size: 8
+gradient_accumulation: 32
+top_error_size: 8
+temperature: 0.1
+k: 50
+p: 0.9
+lr: 1e-5
+max_seq_length: 10000
+max_output_tokens: 250
+
+# ORPO / PPO extras
+evaluation_batch: 16
+similarity: 0.7
+max_ppo_steps: 10000
+ppo_saving_steps: 30
+mini_batch_size: 2
+reward_error: true
+reward_codebleu: true
