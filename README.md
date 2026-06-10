@@ -35,6 +35,51 @@ adkt-experiments/
 └── MIGRATION_STATUS.md         # what was migrated and how
 ```
 
+## Reproducing this work
+
+End-to-end, from a fresh clone to running an experiment:
+
+```bash
+# 1. Clone
+git clone <repo-url> adkt-experiments
+cd adkt-experiments
+
+# 2. Sanity-check the code (no GPU, no dataset needed)
+pip install -r requirements-dev.txt
+python3 test_integration.py            # all suites should pass
+
+# 3. Install the training/inference stack (GPU machine)
+pip install -r requirements.txt        # torch 2.4.0, transformers 4.44.2, ...
+
+# 4. CodeBLEU parser (needed for code-similarity rewards/metrics)
+#    A prebuilt my-languages.so is committed. If it doesn't load on your
+#    platform, rebuild it:
+#      cd llm-errortracing/evaluator/CodeBLEU/parser && python3 build.py && cd -
+
+# 5. Get the dataset (not redistributed here — see "Data" below) and place it
+#    where the configs expect it (e.g. ../dataset/<season>/<assignment>/...).
+
+# 6. Configure and run (see "Running each package" below)
+cp llm-errortracing/config.example.yaml llm-errortracing/config.yaml
+#   edit config.yaml: set model.access_token, model.name, the flags you want
+cd llm-errortracing && python3 main.py
+```
+
+**Data.** The CSEDM dataset is large/licensed and is **not** included in this
+repo. Obtain it separately and point the configs at it (`overview.season`,
+`overview.assignment`, and the `../dataset/...` paths). To share a small
+reproducible sample alongside the code, force-add it past `.gitignore`:
+`git add -f path/to/sample.csv`.
+
+**Environments.** Two are required and are **mutually incompatible**:
+the main stack (Python 3.10, `requirements.txt`) and the legacy PEBG
+question-embedding prep step (Python 3.7 + TensorFlow 1.15,
+`requirements-pebg.txt`) — use a separate virtualenv/conda env for the latter.
+
+**Determinism.** Seeds are set via `common.util.set_random_seed` (driven by the
+`seed` config field). Exact reproducibility also depends on matching the pinned
+library versions and CUDA/GPU; results may vary slightly across hardware.
+
 ## Installation
 
 Three requirements files, pinned to the exact versions captured by Weights &
